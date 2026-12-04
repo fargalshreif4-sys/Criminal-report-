@@ -1,0 +1,1574 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام التقارير الجنائية — وزارة داخلية نيو بيكسل</title>
+
+    <!-- خط القاهرة العربي وخط JetBrains Mono للأكواد -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- مكتبة Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- مكتبة Three.js للخلفية ثلاثية الأبعاد -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- مكتبة html2canvas لتحويل التقرير إلى صورة PNG عالية الجودة بعد البناء -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #050914;
+            color: #f8fafc;
+            overflow-x: hidden;
+            max-width: 100vw;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* خلفية Three.js التفاعلية ثلاثية الأبعاد */
+        #three-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .app-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* بطاقات زجاجية تكتيكية 3D مريحة ومباعدة على الهواتف */
+        .glass-card-3d {
+            background: rgba(10, 18, 36, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 20px;
+            box-shadow:
+                0 18px 38px -12px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        @media (hover: hover) {
+            .glass-card-3d:hover {
+                transform: translateY(-2px);
+                border-color: rgba(245, 158, 11, 0.42);
+            }
+        }
+
+        .tactical-input, .tactical-select, .tactical-textarea {
+            width: 100%;
+            background: rgba(5, 11, 24, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tactical-input:focus, .tactical-select:focus, .tactical-textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        /* أزرار مواضع الوشوم */
+        .tattoo-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 11px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.18s ease;
+        }
+
+        .tattoo-chip.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(217, 119, 6, 0.36));
+            border-color: #f59e0b;
+            color: #fef3c7;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
+        }
+
+        /* أزرار تكتيكية ذات عمق */
+        .btn-gold-3d {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #090d16;
+            font-weight: 900;
+            border-radius: 14px;
+            box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(245, 158, 11, 0.28);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-gold-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #92400e, 0 6px 14px rgba(245, 158, 11, 0.22);
+        }
+
+        .btn-navy-3d {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc;
+            font-weight: 800;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 13px;
+            box-shadow: 0 4px 0 #020617, 0 8px 18px rgba(0, 0, 0, 0.45);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-navy-3d:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #020617;
+        }
+
+        /* حاوية المعاينة للتقرير الجنائي الرسمي (عرض ثابت 840px لثبات الأبعاد أثناء التحويل إلى صورة) */
+        .report-source-viewport {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 4px 20px;
+        }
+
+        .official-dossier-paper {
+            background: #ffffff;
+            color: #0b1324;
+            font-family: 'Cairo', sans-serif;
+            width: 840px;
+            min-width: 840px;
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 26px 30px 34px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            position: relative;
+            border-radius: 8px;
+            border: 2px solid #0f172a;
+            overflow: hidden;
+        }
+
+        /* علامة مائية خفيفة لشعار وزارة داخلية نيو بيكسل */
+        .official-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-12deg);
+            width: 410px;
+            height: 410px;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .official-dossier-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dossier-block {
+            margin-bottom: 18px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .dossier-banner {
+            background: linear-gradient(90deg, #091122 0%, #172542 100%);
+            color: #ffffff;
+            border-right: 5px solid #d4af37;
+            padding: 8px 14px;
+            font-size: 13.5px;
+            font-weight: 800;
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dossier-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .dossier-table th, .dossier-table td {
+            border: 1.5px solid #1e293b;
+            padding: 8px 10px;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .dossier-table th {
+            background-color: #e2e8f0;
+            font-weight: 800;
+            color: #0b1324;
+        }
+
+        .dossier-header {
+            background: linear-gradient(135deg, #060b19 0%, #111c33 60%, #091224 100%);
+            color: #f8fafc;
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+
+        .dossier-gold-divider {
+            height: 4px;
+            background: linear-gradient(90deg, #b45309, #f59e0b, #fde047, #f59e0b, #b45309);
+            border-radius: 999px;
+            margin: 12px 0 10px;
+        }
+
+        /* إطارات صور مصممة لمنع تداخل الصور أو قصها بشكل غير سليم */
+        .dossier-photo-card {
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            overflow: hidden;
+            break-inside: avoid;
+        }
+
+        .dossier-photo-frame {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 7px;
+            background: #0f172a;
+            border: 1px solid #94a3b8;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dossier-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .scene-photo-card {
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px;
+            padding: 8px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow: hidden;
+            break-inside: avoid;
+        }
+
+        .scene-photo-frame {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 7px;
+            background: #0f172a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- خلفية تفاعلية ثلاثية الأبعاد Three.js -->
+    <canvas id="three-bg-canvas"></canvas>
+
+    <!-- حاوية الإشعارات المنبثقة (Toast) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================
+         الواجهة الأولى: إدخال وبناء التقرير الجنائي
+         ========================================================= -->
+    <div id="builder-view" class="app-layer max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6">
+
+        <!-- ترويسة المنصة -->
+        <header class="glass-card-3d p-4 sm:p-6 border-t-2 border-t-amber-400">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 w-full sm:w-auto">
+                    <div id="builder-emblem-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full shrink-0 overflow-hidden border-2 border-amber-400/75 bg-slate-950 shadow-lg"></div>
+                    <div class="min-w-0 flex-1">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold mb-1">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>وزارة داخلية نيو بيكسل</span>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">
+                            نظام التقارير الجنائية التكتيكي
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            بناء ملفات التحقيق الجنائي وتوليد صورة التقرير النهائية للحفظ في الجهاز
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- نموذج التقرير الجنائي (بدون أي بيانات افتراضية) -->
+        <form id="criminal-report-form" class="space-y-6" onsubmit="handleBuildAndGenerateReport(event)">
+
+            <!-- 1. بيانات كاتب التقرير والقطاع -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2.5 border-b border-slate-700/70 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">1</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">بيانات كاتب التقرير والقطاع</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="reporter-name" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            اسم كاتب التقرير <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="reporter-name" required placeholder="أدخل اسم كاتب التقرير" class="tactical-input">
+                    </div>
+
+                    <div>
+                        <label for="reporter-code" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            كود كاتب التقرير <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="reporter-code" required placeholder="مثال: LSPD-204" class="tactical-input font-mono">
+                    </div>
+
+                    <div>
+                        <label for="reporter-sector" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            القطاع التابع له <span class="text-rose-400">*</span>
+                        </label>
+                        <select id="reporter-sector" required onchange="toggleCustomSector()" class="tactical-select">
+                            <option value="" disabled selected>اختر القطاع...</option>
+                            <option value="شرطة لوس سانتوس">شرطة لوس سانتوس</option>
+                            <option value="قطاع الشريف">قطاع الشريف</option>
+                            <option value="قطاع آخر">قطاع آخر</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="custom-sector-box" class="hidden pt-1">
+                    <label for="custom-sector-input" class="block text-xs sm:text-sm font-bold text-amber-300 mb-1.5">
+                        تحديد القطاع الآخر <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="text" id="custom-sector-input" placeholder="اكتب اسم القطاع" class="tactical-input border-amber-400/50">
+                </div>
+            </section>
+
+            <!-- 2. وصف الحالة الكامل، العساكر المتواجدون، والشهود -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2.5 border-b border-slate-700/70 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">2</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">وصف الحالة، العساكر المتواجدون، والشهود</h2>
+                </div>
+
+                <div>
+                    <label for="case-description" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                        وصف الحالة بشكل كامل <span class="text-rose-400">*</span>
+                    </label>
+                    <textarea id="case-description" rows="4" required placeholder="اكتب وصفاً كاملاً ومفصلاً للحالة والواقعة..." class="tactical-textarea"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="attending-officers" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            أسماء العساكر المتواجدين
+                        </label>
+                        <textarea id="attending-officers" rows="3" placeholder="اذكر أسماء العساكر المتواجدين في الموقع" class="tactical-textarea"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="citizen-witnesses" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            أسماء المواطنين الشهود
+                        </label>
+                        <textarea id="citizen-witnesses" rows="3" placeholder="اذكر أسماء المواطنين الشهود إن وجدوا" class="tactical-textarea"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. بيانات المجرم الأساسية والصور -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-5">
+                <div class="flex items-center gap-2.5 border-b border-slate-700/70 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">3</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">بيانات المجرم الأساسية والصور</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label for="suspect-name" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            اسم المجرم <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="suspect-name" required placeholder="الاسم الكامل للمتهم" class="tactical-input">
+                    </div>
+
+                    <div>
+                        <label for="suspect-job" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            وظيفة المجرم <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="suspect-job" required placeholder="الوظيفة أو المهنة" class="tactical-input">
+                    </div>
+
+                    <div>
+                        <label for="suspect-age" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            عمر المجرم <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="number" id="suspect-age" min="10" max="110" required placeholder="العمر" class="tactical-input font-mono">
+                    </div>
+
+                    <div>
+                        <label for="suspect-nationality" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            جنسية المجرم <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="suspect-nationality" required placeholder="الجنسية" class="tactical-input">
+                    </div>
+
+                    <div>
+                        <label for="suspect-national-id" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            رقم الهوية <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="suspect-national-id" required placeholder="رقم الهوية" class="tactical-input font-mono">
+                    </div>
+
+                    <div>
+                        <label for="suspect-fingerprint-code" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                            كود البصمة
+                        </label>
+                        <input type="text" id="suspect-fingerprint-code" placeholder="كود البصمة" class="tactical-input font-mono">
+                    </div>
+                </div>
+
+                <!-- رفع صور المجرم (متعددة)، صورة الهوية، وصورة البصمة -->
+                <div class="space-y-3 pt-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-200">صور المجرم</span>
+                        <label for="upload-suspect-photos" class="btn-navy-3d px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-user-secret text-amber-400"></i>
+                            <span>إضافة صور للمجرم</span>
+                        </label>
+                        <input type="file" id="upload-suspect-photos" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event, 'suspectPhotos')">
+                    </div>
+                    <div id="suspect-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <!-- صورة الهوية -->
+                    <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-700/80 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-200">صورة هوية المجرم</span>
+                            <label for="upload-id-card" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer transition">
+                                <i class="fa-solid fa-id-card ml-1"></i>اختيار صورة
+                            </label>
+                            <input type="file" id="upload-id-card" accept="image/*" class="hidden" onchange="handleSingleFile(event, 'idCard', 'preview-id-card', 'empty-id-card')">
+                        </div>
+                        <div class="h-36 rounded-lg bg-slate-950/90 border border-dashed border-slate-700 flex items-center justify-center overflow-hidden">
+                            <img id="preview-id-card" src="" alt="صورة الهوية" class="hidden w-full h-full object-contain">
+                            <span id="empty-id-card" class="text-xs text-slate-500">لم يتم اختيار صورة هوية</span>
+                        </div>
+                    </div>
+
+                    <!-- صورة البصمة -->
+                    <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-700/80 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-200">صورة البصمة</span>
+                            <label for="upload-fingerprint-img" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer transition">
+                                <i class="fa-solid fa-fingerprint ml-1"></i>اختيار صورة
+                            </label>
+                            <input type="file" id="upload-fingerprint-img" accept="image/*" class="hidden" onchange="handleSingleFile(event, 'fingerprintImg', 'preview-fingerprint-img', 'empty-fingerprint-img')">
+                        </div>
+                        <div class="h-36 rounded-lg bg-slate-950/90 border border-dashed border-slate-700 flex items-center justify-center overflow-hidden">
+                            <img id="preview-fingerprint-img" src="" alt="صورة البصمة" class="hidden w-full h-full object-contain">
+                            <span id="empty-fingerprint-img" class="text-xs text-slate-500">لم يتم اختيار صورة بصمة</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. المواصفات الجسدية والوشوم -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2.5 border-b border-slate-700/70 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">4</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">المواصفات الجسدية والوشوم</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="body-height" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">القامة</label>
+                        <select id="body-height" class="tactical-select">
+                            <option value="غير محدد">اختر القامة...</option>
+                            <option value="قصير القامة">قصير القامة</option>
+                            <option value="متوسط القامة">متوسط القامة</option>
+                            <option value="طويل القامة">طويل القامة</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="body-build" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">البنية الجسدية</label>
+                        <select id="body-build" class="tactical-select">
+                            <option value="غير محدد">اختر البنية الجسدية...</option>
+                            <option value="ضعيف">ضعيف</option>
+                            <option value="متوسط">متوسط</option>
+                            <option value="معضل / جسم رياضي">معضل / جسم رياضي</option>
+                            <option value="سمين">سمين</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-200 mb-2">أماكن الوشوم</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="tattoo-chip" data-tattoo="الرجل اليمين" onclick="toggleTattoo(this)">الرجل اليمين</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="الرجل اليسار" onclick="toggleTattoo(this)">الرجل اليسار</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="اليد اليمين" onclick="toggleTattoo(this)">اليد اليمين</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="اليد اليسار" onclick="toggleTattoo(this)">اليد اليسار</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="الظهر" onclick="toggleTattoo(this)">الظهر</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="البطن" onclick="toggleTattoo(this)">البطن</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="الرقبة" onclick="toggleTattoo(this)">الرقبة</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="الصدر" onclick="toggleTattoo(this)">الصدر</button>
+                        <button type="button" class="tattoo-chip" data-tattoo="الوجه" onclick="toggleTattoo(this)">الوجه</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="distinctive-notes" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                        ملاحظة علامات مميزة إضافية
+                    </label>
+                    <textarea id="distinctive-notes" rows="2" placeholder="أضف أي ملاحظة أو علامة مميزة على الشخص..." class="tactical-textarea"></textarea>
+                </div>
+            </section>
+
+            <!-- 5. المضبوطات والأسلحة -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-700/70 pb-3 gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">5</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">المضبوطات والأسلحة</h2>
+                    </div>
+                    <button type="button" onclick="addSeizedRow()" class="btn-navy-3d px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus text-amber-400"></i>
+                        <span>إضافة مضبوط</span>
+                    </button>
+                </div>
+
+                <div id="seized-rows-container" class="space-y-3"></div>
+            </section>
+
+            <!-- 6. المركبات -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-700/70 pb-3 gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">6</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">المركبات</h2>
+                    </div>
+                    <button type="button" onclick="addVehicleRow()" class="btn-navy-3d px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-car text-amber-400"></i>
+                        <span>إضافة مركبة</span>
+                    </button>
+                </div>
+
+                <div id="vehicle-rows-container" class="space-y-3"></div>
+            </section>
+
+            <!-- 7. الأدلة الجنائية وصور مكان الواقعة -->
+            <section class="glass-card-3d p-4 sm:p-6 space-y-5">
+                <div class="flex items-center gap-2.5 border-b border-slate-700/70 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-sm">7</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">الأدلة الجنائية وصور مكان الواقعة</h2>
+                </div>
+
+                <!-- صور أكياس الأدلة / المضبوطات -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-200">صور أكياس الأدلة / المضبوطات</span>
+                        <label for="upload-evidence-bags" class="btn-navy-3d px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-bag-shopping text-amber-400"></i>
+                            <span>إضافة صور أدلة</span>
+                        </label>
+                        <input type="file" id="upload-evidence-bags" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event, 'evidenceBags')">
+                    </div>
+                    <div id="evidence-bags-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- صور مكان الواقعة / أثناء العملية الإجرامية -->
+                <div class="space-y-3 pt-2 border-t border-slate-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-200">صور مكان الواقعة / أثناء العملية الإجرامية</span>
+                        <label for="upload-crime-scene" class="btn-navy-3d px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-images text-amber-400"></i>
+                            <span>إضافة صور الواقعة</span>
+                        </label>
+                        <input type="file" id="upload-crime-scene" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event, 'crimeScene')">
+                    </div>
+                    <div id="crime-scene-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- زر بناء التقرير وتوليد صورته -->
+            <div class="pt-2 pb-10 flex justify-center">
+                <button type="submit" class="btn-gold-3d w-full sm:w-auto px-8 py-4 text-base flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-file-shield text-lg"></i>
+                    <span>بناء التقرير وتوليد الصورة</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- =========================================================
+         الواجهة الثانية: معاينة وحفظ صورة التقرير بعد البناء
+         ========================================================= -->
+    <div id="output-view" class="hidden app-layer max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5">
+
+        <!-- شريط الإجراءات وحفظ الصورة -->
+        <div class="glass-card-3d p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="returnToBuilder()" class="btn-navy-3d px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-arrow-right text-amber-400"></i>
+                    <span>رجوع للتعديل</span>
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="share-image-btn" type="button" onclick="shareGeneratedImage()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer transition shadow-lg">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>حفظ / مشاركة في الهاتف</span>
+                    </button>
+
+                    <button id="download-image-btn" type="button" onclick="downloadGeneratedImage()" class="btn-gold-3d px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>تنزيل الصورة (PNG)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط حالة بناء وحفظ الصورة -->
+            <div id="render-status-bar" class="px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+                <i id="render-status-icon" class="fa-solid fa-circle-notch fa-spin text-amber-400"></i>
+                <span id="render-status-text">جاري بناء صورة التقرير...</span>
+            </div>
+        </div>
+
+        <!-- عرض الصورة النهائية الجاهزة للحفظ المباشر على الهاتف والكمبيوتر -->
+        <div id="final-image-wrapper" class="hidden glass-card-3d p-4 sm:p-6 space-y-4">
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm leading-relaxed">
+                <strong>لحفظ الصورة في الهاتف:</strong> اضغط على <strong>تنزيل الصورة (PNG)</strong> أو <strong>حفظ / مشاركة في الهاتف</strong>، كما يمكنك <strong>الضغط مطوّلاً على الصورة بالأسفل</strong> واختيار <strong>حفظ في الصور</strong> مباشرة.
+            </div>
+
+            <div class="flex flex-col items-center gap-3">
+                <img id="generated-report-img" src="" alt="التقرير الجنائي الرسمي - وزارة داخلية نيو بيكسل" class="w-full max-w-[840px] h-auto rounded-lg shadow-2xl border-2 border-amber-400/60 bg-white block">
+                <button type="button" onclick="openImageInNewTab()" class="btn-navy-3d px-4 py-2.5 text-xs flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-up-right-from-square text-amber-400"></i>
+                    <span>فتح الصورة في تبويب مستقل للحفظ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- مصدر التقرير الجنائي الرسمي المستخدم لالتقاط الصورة -->
+        <div id="source-paper-wrapper" class="report-source-viewport">
+            <div id="official-dossier-root" class="official-dossier-paper"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. الخلفية التفاعلية ثلاثية الأبعاد (Three.js)
+        // =========================================================
+        (function initThreeBackground() {
+            const canvas = document.getElementById('three-bg-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+                camera.position.set(0, 2.2, 7);
+
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                const grid = new THREE.GridHelper(28, 28, 0xd97706, 0x1e293b);
+                grid.position.y = -1.2;
+                scene.add(grid);
+
+                const particlesGeo = new THREE.BufferGeometry();
+                const count = 130;
+                const positions = new Float32Array(count * 3);
+                for (let i = 0; i < count * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * 18;
+                }
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+                const particlesMat = new THREE.PointsMaterial({
+                    size: 0.055,
+                    color: 0xf59e0b,
+                    transparent: true,
+                    opacity: 0.5
+                });
+                const particles = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particles);
+
+                let pointerX = 0;
+                let pointerY = 0;
+
+                window.addEventListener('mousemove', (e) => {
+                    pointerX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+                    pointerY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+                });
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                });
+
+                function renderLoop() {
+                    requestAnimationFrame(renderLoop);
+                    grid.rotation.y += 0.0012;
+                    particles.rotation.y -= 0.0008;
+                    camera.position.x += (pointerX - camera.position.x) * 0.04;
+                    camera.position.y += (2.2 - pointerY - camera.position.y) * 0.04;
+                    camera.lookAt(0, 0, 0);
+                    renderer.render(scene, camera);
+                }
+                renderLoop();
+            } catch (err) {
+                console.warn('Three.js fallback:', err);
+            }
+        })();
+
+        // =========================================================
+        // 2. شعار وزارة داخلية نيو بيكسل الرسمي (Ministry OF Interior - NEWPIXEL)
+        // مطابق لصورة 1000007612_2.png بدائرته الداكنة والقوس العلوي وكلمة NEWPIXEL والنسر وإكليل الغار والنجوم الأربع
+        // =========================================================
+        const NEWPIXEL_MOI_EMBLEM_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+            <defs>
+                <path id="topArcMinistry" d="M 48,205 A 152,152 0 1,1 352,205" />
+            </defs>
+            <!-- الحلقة الخارجية الداكنة -->
+            <circle cx="200" cy="200" r="194" fill="#0b1220" stroke="#e2e8f0" stroke-width="4" />
+            <!-- الدائرة الداخلية الفاتحة -->
+            <circle cx="200" cy="200" r="144" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" />
+
+            <!-- نص Ministry OF Interior حول القوس العلوي -->
+            <text fill="#f8fafc" font-family="Cairo, Arial, sans-serif" font-size="27" font-weight="900" letter-spacing="1.8">
+                <textPath href="#topArcMinistry" startOffset="50%" text-anchor="middle">Ministry OF Interior</textPath>
+            </text>
+
+            <!-- نص NEWPIXEL أعلى المنتصف -->
+            <text x="200" y="122" text-anchor="middle" fill="#111827" font-family="Cairo, Arial, sans-serif" font-size="25" font-weight="900" letter-spacing="1.5">NEWPIXEL</text>
+
+            <!-- النسر / العقاب بالمنتصف -->
+            <path d="M200 135
+                     L215 162 L276 147 L249 176 L294 182 L236 196 L216 190 L200 226
+                     L184 190 L164 196 L106 182 L151 176 L124 147 L185 162 Z"
+                  fill="#1f2937" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="200" cy="176" r="8" fill="#f8fafc" />
+            <path d="M196 175 L200 182 L204 175 Z" fill="#0f172a" />
+
+            <!-- إكليل الغار أسفل النسر -->
+            <path d="M114 234 C131 279, 166 296, 200 298 C234 296, 269 279, 286 234
+                     C266 265, 236 281, 200 283 C164 281, 134 265, 114 234 Z"
+                  fill="#334155" />
+            <circle cx="200" cy="259" r="11" fill="#475569" />
+
+            <!-- أربع نجوم في الجزء السفلي الداكن -->
+            <g fill="#f8fafc">
+                <polygon points="122,332 125,341 135,341 127,347 130,356 122,350 114,356 117,347 109,341 119,341" />
+                <polygon points="174,350 177,359 187,359 179,365 182,374 174,368 166,374 169,365 161,359 171,359" />
+                <polygon points="226,350 229,359 239,359 231,365 234,374 226,368 218,374 221,365 213,359 223,359" />
+                <polygon points="278,332 281,341 291,341 283,347 286,356 278,350 270,356 273,347 265,341 275,341" />
+            </g>
+        </svg>`;
+
+        // تحويل الشعار إلى Data URI لوضعه كصورة <img> واضحة في الترويسة والعلامة المائية
+        const NEWPIXEL_EMBLEM_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(NEWPIXEL_MOI_EMBLEM_SVG);
+
+        // =========================================================
+        // 3. حالة التطبيق (بدون بيانات افتراضية)
+        // =========================================================
+        const state = {
+            caseNumber: '',
+            reportDateTime: '',
+            imageBlob: null,
+            imageDataUrl: '',
+            imageFileName: '',
+            tattoos: new Set(),
+            singleUploads: {
+                idCard: null,
+                fingerprintImg: null
+            },
+            galleries: {
+                suspectPhotos: [],
+                evidenceBags: [],
+                crimeScene: []
+            }
+        };
+
+        function showToast(msg, variant = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-400/60 text-rose-200',
+                info: 'bg-slate-900/95 border-amber-400/60 text-amber-200'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-amber-400'
+            };
+
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto ${styles[variant] || styles.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[variant] || icons.info} text-base shrink-0"></i><span>${escapeText(msg)}</span>`;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 3400);
+        }
+
+        function escapeText(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function setRenderStatus(message, statusType = 'loading') {
+            const statusText = document.getElementById('render-status-text');
+            const statusIcon = document.getElementById('render-status-icon');
+            if (!statusText || !statusIcon) return;
+
+            statusText.textContent = message;
+            if (statusType === 'loading') {
+                statusIcon.className = 'fa-solid fa-circle-notch fa-spin text-amber-400';
+            } else if (statusType === 'ready') {
+                statusIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else {
+                statusIcon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+            }
+        }
+
+        // =========================================================
+        // 4. التحكم في الحقول والقوائم الديناميكية
+        // =========================================================
+        function toggleCustomSector() {
+            const sector = document.getElementById('reporter-sector').value;
+            const box = document.getElementById('custom-sector-box');
+            const input = document.getElementById('custom-sector-input');
+
+            if (sector === 'قطاع آخر') {
+                box.classList.remove('hidden');
+                input.required = true;
+            } else {
+                box.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+        }
+
+        function toggleTattoo(btn) {
+            const val = btn.getAttribute('data-tattoo');
+            if (!val) return;
+            if (state.tattoos.has(val)) {
+                state.tattoos.delete(val);
+                btn.classList.remove('active');
+            } else {
+                state.tattoos.add(val);
+                btn.classList.add('active');
+            }
+        }
+
+        function addSeizedRow() {
+            const container = document.getElementById('seized-rows-container');
+            const row = document.createElement('div');
+            row.className = 'p-3.5 rounded-xl bg-slate-900/75 border border-slate-700/80 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end';
+            row.innerHTML = `
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">النوع</label>
+                    <select class="tactical-select seized-kind" onchange="onSeizedKindChange(this)">
+                        <option value="سلاح أبيض">سلاح أبيض</option>
+                        <option value="سلاح ناري">سلاح ناري</option>
+                        <option value="معدات">معدات</option>
+                        <option value="مسروقات">مسروقات</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">العدد</label>
+                    <input type="number" min="1" value="1" class="tactical-input font-mono seized-count">
+                </div>
+
+                <div class="sm:col-span-4 firearm-code-field hidden">
+                    <label class="block text-xs font-bold text-amber-300 mb-1">كود السلاح (للسلاح الناري فقط)</label>
+                    <input type="text" placeholder="أدخل كود السلاح الناري" class="tactical-input font-mono firearm-code-input border-amber-400/50">
+                </div>
+
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="button" onclick="this.closest('.grid').remove()" class="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer transition">
+                        <i class="fa-solid fa-trash ml-1"></i>حذف
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function onSeizedKindChange(selectEl) {
+            const row = selectEl.closest('.grid');
+            const codeField = row.querySelector('.firearm-code-field');
+            const codeInput = row.querySelector('.firearm-code-input');
+
+            if (selectEl.value === 'سلاح ناري') {
+                codeField.classList.remove('hidden');
+            } else {
+                codeField.classList.add('hidden');
+                if (codeInput) codeInput.value = '';
+            }
+        }
+
+        function addVehicleRow() {
+            const container = document.getElementById('vehicle-rows-container');
+            const row = document.createElement('div');
+            row.className = 'p-3.5 rounded-xl bg-slate-900/75 border border-slate-700/80 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end';
+            row.innerHTML = `
+                <div class="sm:col-span-4">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">اسم المركبة</label>
+                    <input type="text" placeholder="اسم المركبة" class="tactical-input veh-name">
+                </div>
+
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">لونها</label>
+                    <input type="text" placeholder="لون المركبة" class="tactical-input veh-color">
+                </div>
+
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">رقم اللوحة</label>
+                    <input type="text" placeholder="رقم اللوحة" class="tactical-input font-mono veh-plate">
+                </div>
+
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="button" onclick="this.closest('.grid').remove()" class="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer transition">
+                        <i class="fa-solid fa-trash ml-1"></i>حذف
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        // =========================================================
+        // 5. رفع ومعالجة الصور الفردية والمتعددة
+        // =========================================================
+        function handleSingleFile(event, key, imgId, emptyId) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                state.singleUploads[key] = ev.target.result;
+                const imgEl = document.getElementById(imgId);
+                const emptyEl = document.getElementById(emptyId);
+                if (imgEl) {
+                    imgEl.src = ev.target.result;
+                    imgEl.classList.remove('hidden');
+                }
+                if (emptyEl) {
+                    emptyEl.classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleGalleryUpload(event, galleryKey) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const id = 'gal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                    state.galleries[galleryKey].push({
+                        id,
+                        src: ev.target.result,
+                        desc: ''
+                    });
+                    renderGalleryGrid(galleryKey);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            event.target.value = '';
+        }
+
+        function renderGalleryGrid(galleryKey) {
+            const map = {
+                suspectPhotos: 'suspect-photos-grid',
+                evidenceBags: 'evidence-bags-grid',
+                crimeScene: 'crime-scene-grid'
+            };
+            const grid = document.getElementById(map[galleryKey]);
+            if (!grid) return;
+
+            grid.innerHTML = state.galleries[galleryKey].map((item, idx) => `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 space-y-2">
+                    <div class="relative aspect-video rounded-lg bg-slate-950 overflow-hidden border border-slate-800 flex items-center justify-center">
+                        <img src="${item.src}" alt="صورة ${idx + 1}" class="w-full h-full object-contain">
+                        <button type="button" onclick="removeGalleryItem('${galleryKey}', '${item.id}')" class="absolute top-2 left-2 w-7 h-7 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-xs flex items-center justify-center cursor-pointer shadow">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <input type="text" value="${escapeText(item.desc)}" oninput="updateGalleryDesc('${galleryKey}', '${item.id}', this.value)" placeholder="وصف الصورة..." class="tactical-input text-xs py-2">
+                </div>
+            `).join('');
+        }
+
+        function updateGalleryDesc(galleryKey, id, val) {
+            const item = state.galleries[galleryKey].find(x => x.id === id);
+            if (item) item.desc = val;
+        }
+
+        function removeGalleryItem(galleryKey, id) {
+            state.galleries[galleryKey] = state.galleries[galleryKey].filter(x => x.id !== id);
+            renderGalleryGrid(galleryKey);
+        }
+
+        // =========================================================
+        // 6. بناء التقرير الجنائي الرسمي وتوليد صورته بعد البناء
+        // =========================================================
+        async function handleBuildAndGenerateReport(event) {
+            event.preventDefault();
+
+            const reporterName = document.getElementById('reporter-name').value.trim();
+            const reporterCode = document.getElementById('reporter-code').value.trim();
+            const selectedSector = document.getElementById('reporter-sector').value;
+            const customSector = document.getElementById('custom-sector-input').value.trim();
+            const sectorLabel = selectedSector === 'قطاع آخر' ? (customSector || 'قطاع آخر') : selectedSector;
+
+            const caseDescription = document.getElementById('case-description').value.trim();
+            const attendingOfficers = document.getElementById('attending-officers').value.trim();
+            const citizenWitnesses = document.getElementById('citizen-witnesses').value.trim();
+
+            const suspectName = document.getElementById('suspect-name').value.trim();
+            const suspectJob = document.getElementById('suspect-job').value.trim();
+            const suspectAge = document.getElementById('suspect-age').value.trim();
+            const suspectNationality = document.getElementById('suspect-nationality').value.trim();
+            const suspectNationalId = document.getElementById('suspect-national-id').value.trim();
+            const fingerprintCode = document.getElementById('suspect-fingerprint-code').value.trim() || 'غير مسجل';
+
+            const bodyHeight = document.getElementById('body-height').value;
+            const bodyBuild = document.getElementById('body-build').value;
+            const tattooList = Array.from(state.tattoos);
+            const tattooText = tattooList.length > 0 ? tattooList.join(' — ') : 'لا توجد وشوم محددة';
+            const distinctiveNotes = document.getElementById('distinctive-notes').value.trim() || 'لا توجد ملاحظات إضافية';
+
+            const seizedItems = Array.from(document.querySelectorAll('#seized-rows-container > div')).map(row => {
+                const kind = row.querySelector('.seized-kind')?.value || '';
+                const count = row.querySelector('.seized-count')?.value || '1';
+                const firearmCode = kind === 'سلاح ناري' ? (row.querySelector('.firearm-code-input')?.value.trim() || 'غير محدد') : '—';
+                return { kind, count, firearmCode };
+            }).filter(item => item.kind);
+
+            const vehicles = Array.from(document.querySelectorAll('#vehicle-rows-container > div')).map(row => {
+                const name = row.querySelector('.veh-name')?.value.trim() || '';
+                const color = row.querySelector('.veh-color')?.value.trim() || 'غير محدد';
+                const plate = row.querySelector('.veh-plate')?.value.trim() || 'غير محدد';
+                return { name, color, plate };
+            }).filter(v => v.name || v.plate !== 'غير محدد');
+
+            const now = new Date();
+            state.caseNumber = 'NP-MOI-' + now.getFullYear() + '-' + String(now.getTime()).slice(-6);
+            state.reportDateTime = now.toLocaleString('ar-EG', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // قسم صور المجرم
+            let suspectPhotosBlock = '';
+            if (state.galleries.suspectPhotos.length > 0) {
+                suspectPhotosBlock = `
+                <div class="border border-t-0 border-slate-800 p-3 grid grid-cols-3 gap-3 bg-white">
+                    ${state.galleries.suspectPhotos.map((p, i) => `
+                        <div class="dossier-photo-card">
+                            <div class="dossier-photo-frame">
+                                <img src="${p.src}" alt="صورة المجرم ${i + 1}">
+                            </div>
+                            <p class="text-[11px] font-extrabold text-slate-900 text-center">${escapeText(p.desc || `صورة المتهم #${i + 1}`)}</p>
+                        </div>
+                    `).join('')}
+                </div>`;
+            }
+
+            // قسم صورة الهوية وصورة البصمة
+            const idCardHTML = state.singleUploads.idCard
+                ? `<div class="dossier-photo-frame"><img src="${state.singleUploads.idCard}" alt="صورة الهوية"></div>`
+                : `<div class="dossier-photo-frame text-xs text-slate-400 font-bold">لا توجد صورة</div>`;
+
+            const fingerprintHTML = state.singleUploads.fingerprintImg
+                ? `<div class="dossier-photo-frame"><img src="${state.singleUploads.fingerprintImg}" alt="صورة البصمة"></div>`
+                : `<div class="dossier-photo-frame text-xs text-slate-400 font-bold">لا توجد صورة</div>`;
+
+            const biometricsBlock = (state.singleUploads.idCard || state.singleUploads.fingerprintImg) ? `
+                <div class="border border-t-0 border-slate-800 p-3 grid grid-cols-2 gap-3 bg-white">
+                    <div class="dossier-photo-card">
+                        <p class="text-[11px] font-extrabold text-slate-900 text-center">صورة الهوية</p>
+                        ${idCardHTML}
+                    </div>
+                    <div class="dossier-photo-card">
+                        <p class="text-[11px] font-extrabold text-slate-900 text-center">صورة البصمة</p>
+                        ${fingerprintHTML}
+                    </div>
+                </div>` : '';
+
+            // قسم المضبوطات
+            const seizedBlock = seizedItems.length > 0 ? `
+                <div class="dossier-block">
+                    <div class="dossier-banner">
+                        <span>خامساً: المضبوطات والأسلحة</span>
+                        <span>${seizedItems.length} عنصر</span>
+                    </div>
+                    <table class="dossier-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%">#</th>
+                                <th style="width: 30%">النوع</th>
+                                <th style="width: 20%">العدد</th>
+                                <th style="width: 40%">كود السلاح (للسلاح الناري فقط)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${seizedItems.map((it, idx) => `
+                                <tr>
+                                    <td class="font-mono font-bold text-center">${idx + 1}</td>
+                                    <td class="font-extrabold">${escapeText(it.kind)}</td>
+                                    <td class="font-mono font-bold">${escapeText(it.count)}</td>
+                                    <td class="font-mono font-extrabold">${escapeText(it.firearmCode)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>` : '';
+
+            // قسم المركبات
+            const vehiclesBlock = vehicles.length > 0 ? `
+                <div class="dossier-block">
+                    <div class="dossier-banner">
+                        <span>سادساً: المركبات</span>
+                        <span>${vehicles.length} مركبة</span>
+                    </div>
+                    <table class="dossier-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%">#</th>
+                                <th style="width: 40%">اسم المركبة</th>
+                                <th style="width: 25%">لونها</th>
+                                <th style="width: 25%">رقم اللوحة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${vehicles.map((v, idx) => `
+                                <tr>
+                                    <td class="font-mono font-bold text-center">${idx + 1}</td>
+                                    <td class="font-extrabold">${escapeText(v.name || 'غير محدد')}</td>
+                                    <td>${escapeText(v.color)}</td>
+                                    <td class="font-mono font-extrabold">${escapeText(v.plate)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>` : '';
+
+            // قسم صور أكياس الأدلة
+            const evidenceBagsBlock = state.galleries.evidenceBags.length > 0 ? `
+                <div class="dossier-block">
+                    <div class="dossier-banner">
+                        <span>سابعاً: صور أكياس الأدلة الجنائية</span>
+                        <span>${state.galleries.evidenceBags.length} صورة</span>
+                    </div>
+                    <div class="border border-t-0 border-slate-800 p-3 grid grid-cols-2 gap-3 bg-white">
+                        ${state.galleries.evidenceBags.map((img, idx) => `
+                            <div class="scene-photo-card">
+                                <div class="scene-photo-frame">
+                                    <img src="${img.src}" alt="دليل جنائي ${idx + 1}">
+                                </div>
+                                <p class="text-xs font-extrabold text-slate-900 text-center">${escapeText(img.desc || `كيس دليل #${idx + 1}`)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>` : '';
+
+            // قسم صور مكان الواقعة / أثناء العملية الإجرامية
+            const crimeSceneBlock = state.galleries.crimeScene.length > 0 ? `
+                <div class="dossier-block">
+                    <div class="dossier-banner">
+                        <span>ثامناً: صور مكان الواقعة / أثناء العملية الإجرامية</span>
+                        <span>${state.galleries.crimeScene.length} صورة</span>
+                    </div>
+                    <div class="border border-t-0 border-slate-800 p-3 grid grid-cols-2 gap-3 bg-white">
+                        ${state.galleries.crimeScene.map((img, idx) => `
+                            <div class="scene-photo-card">
+                                <div class="scene-photo-frame">
+                                    <img src="${img.src}" alt="موقع الواقعة ${idx + 1}">
+                                </div>
+                                <p class="text-xs font-extrabold text-slate-900 text-center">${escapeText(img.desc || `مشهد الواقعة #${idx + 1}`)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>` : '';
+
+            // تجميع التقرير الجنائي الرسمي النهائي (مع شعار الوزارة الرسمي مرة واحدة في الترويسة وكعلامة مائية)
+            const fullDossierHTML = `
+                <div class="official-watermark">
+                    <img src="${NEWPIXEL_EMBLEM_DATA_URL}" alt="شعار وزارة داخلية نيو بيكسل" class="w-full h-full object-contain">
+                </div>
+
+                <div class="official-dossier-inner">
+                    <!-- ترويسة ملف التحقيق الجنائي -->
+                    <div class="dossier-block dossier-header">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="text-right space-y-0.5 min-w-0">
+                                <p class="text-[10px] font-bold text-amber-400 tracking-wider uppercase">Ministry OF Interior — NEWPIXEL</p>
+                                <p class="text-base font-black text-white">وزارة داخلية نيو بيكسل</p>
+                                <p class="text-xs font-bold text-sky-300">${escapeText(sectorLabel)}</p>
+                                <p class="text-[11px] text-slate-300">ملف تحقيق جنائي وضبط ميداني</p>
+                            </div>
+
+                            <div class="flex flex-col items-center shrink-0">
+                                <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-400 bg-slate-950 shadow-lg">
+                                    <img src="${NEWPIXEL_EMBLEM_DATA_URL}" alt="شعار وزارة داخلية نيو بيكسل" class="w-full h-full object-contain">
+                                </div>
+                                <span class="mt-1 px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[10px] font-black">CRIMINAL CASE FILE</span>
+                            </div>
+
+                            <div class="text-left text-xs space-y-1 shrink-0">
+                                <p><span class="text-slate-300">رقم الملف:</span> <span class="font-mono font-black text-amber-300">${escapeText(state.caseNumber)}</span></p>
+                                <p><span class="text-slate-300">التاريخ والوقت:</span> <span class="font-bold text-white">${escapeText(state.reportDateTime)}</span></p>
+                                <p><span class="text-slate-300">القطاع:</span> <span class="font-extrabold text-amber-200">${escapeText(sectorLabel)}</span></p>
+                            </div>
+                        </div>
+
+                        <div class="dossier-gold-divider"></div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-200 px-1">
+                            <span><strong>كاتب التقرير:</strong> ${escapeText(reporterName)}</span>
+                            <span><strong>الكود:</strong> <span class="font-mono font-bold text-amber-300">${escapeText(reporterCode)}</span></span>
+                        </div>
+                    </div>
+
+                    <!-- أولاً: بيانات كاتب التقرير -->
+                    <div class="dossier-block">
+                        <div class="dossier-banner"><span>أولاً: بيانات كاتب التقرير</span><span>01</span></div>
+                        <table class="dossier-table">
+                            <tr>
+                                <th style="width: 20%">اسم كاتب التقرير</th>
+                                <td style="width: 30%" class="font-extrabold">${escapeText(reporterName)}</td>
+                                <th style="width: 20%">كود كاتب التقرير</th>
+                                <td style="width: 30%" class="font-mono font-extrabold">${escapeText(reporterCode)}</td>
+                            </tr>
+                            <tr>
+                                <th>القطاع</th>
+                                <td colspan="3" class="font-extrabold">${escapeText(sectorLabel)}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- ثانياً: بيانات المجرم الأساسية والصور -->
+                    <div class="dossier-block">
+                        <div class="dossier-banner"><span>ثانياً: بيانات المجرم الأساسية والصور</span><span>02</span></div>
+                        <table class="dossier-table">
+                            <tr>
+                                <th style="width: 20%">اسم المجرم</th>
+                                <td style="width: 30%" class="font-extrabold">${escapeText(suspectName)}</td>
+                                <th style="width: 20%">رقم الهوية</th>
+                                <td style="width: 30%" class="font-mono font-extrabold">${escapeText(suspectNationalId)}</td>
+                            </tr>
+                            <tr>
+                                <th>الوظيفة</th>
+                                <td>${escapeText(suspectJob)}</td>
+                                <th>العمر</th>
+                                <td class="font-mono font-bold">${escapeText(suspectAge)}</td>
+                            </tr>
+                            <tr>
+                                <th>الجنسية</th>
+                                <td>${escapeText(suspectNationality)}</td>
+                                <th>كود البصمة</th>
+                                <td class="font-mono font-extrabold">${escapeText(fingerprintCode)}</td>
+                            </tr>
+                        </table>
+                        ${suspectPhotosBlock}
+                        ${biometricsBlock}
+                    </div>
+
+                    <!-- ثالثاً: المواصفات الجسدية والوشوم -->
+                    <div class="dossier-block">
+                        <div class="dossier-banner"><span>ثالثاً: المواصفات الجسدية والوشوم</span><span>03</span></div>
+                        <table class="dossier-table">
+                            <tr>
+                                <th style="width: 20%">القامة</th>
+                                <td style="width: 30%" class="font-bold">${escapeText(bodyHeight)}</td>
+                                <th style="width: 20%">البنية الجسدية</th>
+                                <td style="width: 30%" class="font-bold">${escapeText(bodyBuild)}</td>
+                            </tr>
+                            <tr>
+                                <th>أماكن الوشوم</th>
+                                <td colspan="3" class="font-extrabold">${escapeText(tattooText)}</td>
+                            </tr>
+                            <tr>
+                                <th>ملاحظة علامات مميزة</th>
+                                <td colspan="3">${escapeText(distinctiveNotes)}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- رابعاً: وصف الحالة، العساكر المتواجدون، والشهود -->
+                    <div class="dossier-block">
+                        <div class="dossier-banner"><span>رابعاً: وصف الحالة، العساكر المتواجدون، والشهود</span><span>04</span></div>
+                        <table class="dossier-table">
+                            <tr>
+                                <th style="width: 20%">وصف الحالة</th>
+                                <td colspan="3" class="leading-relaxed whitespace-pre-line">${escapeText(caseDescription)}</td>
+                            </tr>
+                            <tr>
+                                <th>العساكر المتواجدون</th>
+                                <td style="width: 30%" class="whitespace-pre-line">${escapeText(attendingOfficers || 'لم يتم ذكر أسماء')}</td>
+                                <th style="width: 20%">المواطنون الشهود</th>
+                                <td style="width: 30%" class="whitespace-pre-line">${escapeText(citizenWitnesses || 'لا يوجد شهود')}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    ${seizedBlock}
+                    ${vehiclesBlock}
+                    ${evidenceBagsBlock}
+                    ${crimeSceneBlock}
+
+                    <!-- الاعتماد والتوقيعات الثابتة في أسفل التقرير -->
+                    <div class="dossier-block mt-5 pt-4 border-t-2 border-slate-900">
+                        <div class="grid grid-cols-2 gap-5 text-center text-xs">
+                            <div class="border border-slate-300 rounded-lg p-3.5 bg-slate-50">
+                                <p class="font-bold text-slate-700 mb-1">مدير مكتب التحقيقات</p>
+                                <p class="font-black text-sm text-slate-950">فلاديمير</p>
+                                <p class="text-[11px] font-mono font-extrabold text-amber-800 mb-2">L-5</p>
+                                <p class="text-[11px] text-slate-600 border-t border-dashed border-slate-400 pt-1">التوقيع</p>
+                            </div>
+
+                            <div class="border border-slate-300 rounded-lg p-3.5 bg-slate-50">
+                                <p class="font-bold text-slate-700 mb-1">القيادة العسكرية</p>
+                                <p class="font-black text-sm text-slate-950">ماركوس ديفيد</p>
+                                <p class="text-[11px] font-mono font-extrabold text-amber-800 mb-2">P-3</p>
+                                <p class="text-[11px] text-slate-600 border-t border-dashed border-slate-400 pt-1">التوقيع</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('official-dossier-root').innerHTML = fullDossierHTML;
+            document.getElementById('builder-view').classList.add('hidden');
+            document.getElementById('output-view').classList.remove('hidden');
+            document.getElementById('final-image-wrapper').classList.add('hidden');
+            document.getElementById('source-paper-wrapper').classList.remove('hidden');
+            setRenderStatus('جاري بناء صورة التقرير...', 'loading');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // بدء تحويل التقرير إلى صورة حقيقية بعد اكتمال بنائه
+            await buildReportImageAfterRender();
+        }
+
+        function returnToBuilder() {
+            document.getElementById('output-view').classList.add('hidden');
+            document.getElementById('builder-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================
+        // 7. تحويل التقرير إلى صورة حقيقية وحفظها بعد البناء
+        // =========================================================
+        async function buildReportImageAfterRender() {
+            const paperEl = document.getElementById('official-dossier-root');
+            const finalImg = document.getElementById('generated-report-img');
+            const finalWrapper = document.getElementById('final-image-wrapper');
+            const sourceWrapper = document.getElementById('source-paper-wrapper');
+            const shareBtn = document.getElementById('share-image-btn');
+
+            try {
+                // انتظار تحميل جميع الصور داخل التقرير قبل الالتقاط
+                const imgs = Array.from(paperEl.querySelectorAll('img'));
+                await Promise.all(imgs.map(img => {
+                    if (img.complete) return Promise.resolve();
+                    return new Promise(resolve => {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    });
+                }));
+                await new Promise(resolve => setTimeout(resolve, 250));
+
+                const canvas = await html2canvas(paperEl, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    width: paperEl.scrollWidth,
+                    height: paperEl.scrollHeight,
+                    windowWidth: 920,
+                    scrollX: 0,
+                    scrollY: 0
+                });
+
+                state.imageDataUrl = canvas.toDataURL('image/png', 1.0);
+                state.imageFileName = `NewPixel_Report_${state.caseNumber}.png`;
+
+                canvas.toBlob(function(blob) {
+                    if (blob) {
+                        state.imageBlob = blob;
+                        try {
+                            const testFile = new File([blob], state.imageFileName, { type: 'image/png' });
+                            if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+                                shareBtn.classList.remove('hidden');
+                            }
+                        } catch (e) {
+                            // تجاهل إذا لم يدعم المتصفح مشاركة الملفات
+                        }
+                    }
+
+                    finalImg.src = state.imageDataUrl;
+                    sourceWrapper.classList.add('hidden');
+                    finalWrapper.classList.remove('hidden');
+                    setRenderStatus('تم إنشاء صورة التقرير وجاهزة للحفظ', 'ready');
+                    showToast('تم بناء صورة التقرير بنجاح وهي جاهزة للحفظ', 'success');
+                }, 'image/png', 1.0);
+
+            } catch (err) {
+                console.error('Image build failed:', err);
+                sourceWrapper.classList.remove('hidden');
+                setRenderStatus('تعذر تحويل التقرير تلقائياً، يمكنك المحاولة مجدداً', 'error');
+                showToast('حدث خطأ أثناء بناء صورة التقرير', 'error');
+            }
+        }
+
+        async function shareGeneratedImage() {
+            if (!state.imageBlob) {
+                await buildReportImageAfterRender();
+            }
+            if (!state.imageBlob) {
+                downloadGeneratedImage();
+                return;
+            }
+
+            try {
+                const file = new File([state.imageBlob], state.imageFileName, { type: 'image/png' });
+                if (navigator.share) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'تقرير جنائي — وزارة داخلية نيو بيكسل',
+                        text: `ملف قضية جنائية رقم ${state.caseNumber}`
+                    });
+                    showToast('تم فتح قائمة الحفظ / المشاركة في الجهاز', 'success');
+                } else {
+                    downloadGeneratedImage();
+                }
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    downloadGeneratedImage();
+                }
+            }
+        }
+
+        function downloadGeneratedImage() {
+            if (!state.imageBlob && !state.imageDataUrl) {
+                showToast('جاري تجهيز الصورة أولاً، يرجى الانتظار لحظة', 'info');
+                buildReportImageAfterRender();
+                return;
+            }
+
+            try {
+                const link = document.createElement('a');
+                if (state.imageBlob) {
+                    const url = URL.createObjectURL(state.imageBlob);
+                    link.href = url;
+                    link.download = state.imageFileName || 'NewPixel_Report.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                } else {
+                    link.href = state.imageDataUrl;
+                    link.download = state.imageFileName || 'NewPixel_Report.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+                showToast('تم إرسال أمر تنزيل الصورة؛ يمكنك أيضاً الضغط مطوّلاً على الصورة لحفظها', 'success');
+            } catch (err) {
+                openImageInNewTab();
+            }
+        }
+
+        function openImageInNewTab() {
+            if (!state.imageDataUrl) return;
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.write(`
+                    <html dir="rtl" lang="ar">
+                    <head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>حفظ صورة التقرير الجنائي</title></head>
+                    <body style="margin:0;background:#090d16;display:flex;flex-direction:column;align-items:center;padding:16px;font-family:Cairo,sans-serif;color:#fff;">
+                        <p style="margin:0 0 12px;font-size:14px;">اضغط مطوّلاً على الصورة لحفظها في جهازك</p>
+                        <img src="${state.imageDataUrl}" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,0.6);" />
+                    </body>
+                    </html>
+                `);
+                win.document.close();
+            }
+        }
+    </script>
+</body>
+</html>
+```
